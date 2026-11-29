@@ -5,9 +5,10 @@ class_name NetworkConfig
 ## Para publicar el servidor en tu Arduino UNO Q o un VPS:
 ## Cambia ONLINE_SERVER_HOST y ONLINE_SERVER_PORT aqui una sola vez.
 
-# Direccion del servidor dedicado oficial (por defecto localhost; puedes poner tu direccion publica de Playit.gg aqui)
-const ONLINE_SERVER_HOST := "127.0.0.1"
-const ONLINE_SERVER_PORT := 7777
+# Direccion publica del servidor dedicado en Arduino UNO Q (Tunel UDP Playit.gg)
+const ONLINE_SERVER_HOST := "woody-thoughts.tun.ply.gg"
+const ONLINE_SERVER_FALLBACK_IP := "147.185.221.217"
+const ONLINE_SERVER_PORT := 22461
 
 
 static func get_online_endpoint() -> Dictionary:
@@ -27,6 +28,13 @@ static func get_online_endpoint() -> Dictionary:
 		if parts.size() == 2 and parts[1].is_valid_int():
 			raw_host = parts[0]
 			port = parts[1].to_int()
+
+	if raw_host == ONLINE_SERVER_HOST and not raw_host.is_valid_ip_address():
+		var resolved := IP.resolve_hostname(raw_host, IP.TYPE_IPV4)
+		if resolved.is_valid_ip_address():
+			raw_host = resolved
+		else:
+			raw_host = ONLINE_SERVER_FALLBACK_IP
 
 	return {"host": raw_host, "port": port}
 
