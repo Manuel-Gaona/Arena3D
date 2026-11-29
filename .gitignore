@@ -1,0 +1,29 @@
+# Godot 4+ cache y archivos locales del editor
+.godot/
+/android/
+*.import
+export_credentials.cfg
+
+# Secretos y variables de entorno (NUNCA subir a GitHub)
+.env
+*.env
+!.env.example
+
+# Certificados y llaves de firma Android
+*.keystore
+*.jks
+
+# Ejecutables y paquetes compilados pesados (se generan al exportar)
+*.apk
+*.aab
+*.pck
+*.exe
+*.arm64
+*.x86_64
+*.x86_32
+
+# Archivos temporales del sistema operativo
+.DS_Store
+Thumbs.db
+*.tmp
+*.log

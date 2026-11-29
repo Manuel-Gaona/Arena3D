@@ -1,0 +1,888 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/arena.tscn" id="2_arena"]
+[ext_resource type="Script" path="res://scripts/lan_discovery.gd" id="3_lan"]
+[ext_resource type="Script" path="res://scripts/vfx_manager.gd" id="4_vfx"]
+[ext_resource type="Script" path="res://scripts/sound_fx.gd" id="5_sfx"]
+[ext_resource type="Script" path="res://scripts/crosshair_widget.gd" id="6_xhair"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_card"]
+bg_color = Color(0.0784314, 0.0901961, 0.109804, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.180392, 0.207843, 0.258824, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+content_margin_left = 22.0
+content_margin_top = 18.0
+content_margin_right = 22.0
+content_margin_bottom = 18.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_topbar"]
+bg_color = Color(0.0784314, 0.0901961, 0.109804, 1)
+border_width_bottom = 2
+border_color = Color(0.180392, 0.207843, 0.258824, 1)
+content_margin_left = 24.0
+content_margin_top = 8.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_hud"]
+bg_color = Color(0.0784314, 0.0901961, 0.109804, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.180392, 0.207843, 0.258824, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_banner"]
+bg_color = Color(0.0784314, 0.0901961, 0.109804, 1)
+border_width_left = 4
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.960784, 0.717647, 0, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_hp_fill"]
+bg_color = Color(0.180392, 0.8, 0.443137, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="Shader" id="Shader_damage"]
+code = "shader_type canvas_item;
+void fragment() {
+	COLOR.a *= smoothstep(0.30, 0.80, length(UV - 0.5) * 1.35);
+}"
+
+[sub_resource type="ShaderMaterial" id="Mat_damage"]
+shader = SubResource("Shader_damage")
+
+[node name="Main" type="Node"]
+script = ExtResource("1_main")
+
+[node name="Arena" parent="." instance=ExtResource("2_arena")]
+
+[node name="LobbyCamera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.866, 0.5, 0, -0.5, 0.866, 0, 14, 24)
+current = true
+fov = 52.0
+
+[node name="Players" type="Node3D" parent="."]
+
+[node name="Effects" type="Node3D" parent="."]
+
+[node name="VFXManager" type="Node3D" parent="."]
+script = ExtResource("4_vfx")
+
+[node name="SoundFX" type="Node" parent="."]
+script = ExtResource("5_sfx")
+
+[node name="Rooms" type="Node" parent="."]
+
+[node name="LanDiscovery" type="Node" parent="."]
+script = ExtResource("3_lan")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="LobbyPanel" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TopBar" type="PanelContainer" parent="UI/LobbyPanel"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 58.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBox_topbar")
+
+[node name="HBox" type="HBoxContainer" parent="UI/LobbyPanel/TopBar"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="BrandTitle" type="Label" parent="UI/LobbyPanel/TopBar/HBox"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 22
+text = "ARENA 3D"
+vertical_alignment = 1
+
+[node name="BrandTag" type="Label" parent="UI/LobbyPanel/TopBar/HBox"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = "SHOOTER TÁCTICO MULTI-MODO"
+vertical_alignment = 1
+
+[node name="Spacer" type="Control" parent="UI/LobbyPanel/TopBar/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="OperativeLabel" type="Label" parent="UI/LobbyPanel/TopBar/HBox"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = "OPERATIVO:"
+vertical_alignment = 1
+
+[node name="NameInput" type="LineEdit" parent="UI/LobbyPanel/TopBar/HBox"]
+custom_minimum_size = Vector2(210, 36)
+layout_mode = 2
+placeholder_text = "Nombre"
+
+[node name="StepWrapper" type="VBoxContainer" parent="UI/LobbyPanel"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 80.0
+offset_right = 680.0
+offset_bottom = 696.0
+theme_override_constants/separation = 10
+
+[node name="StepHome" type="PanelContainer" parent="UI/LobbyPanel/StepWrapper"]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_styles/panel = SubResource("StyleBox_card")
+
+[node name="VBox" type="VBoxContainer" parent="UI/LobbyPanel/StepWrapper/StepHome"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="HomeHeader" type="Label" parent="UI/LobbyPanel/StepWrapper/StepHome/VBox"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = "SELECCIONA CÓMO JUGAR"
+
+[node name="GoOnlineCard" type="Button" parent="UI/LobbyPanel/StepWrapper/StepHome/VBox"]
+custom_minimum_size = Vector2(0, 82)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+
+[node name="Inner" type="VBoxContainer" parent="UI/LobbyPanel/StepWrapper/StepHome/VBox/GoOnlineCard"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 12.0
+offset_right = -18.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+alignment = 1
+
+[node name="CardTitle" type="Label" parent="UI/LobbyPanel/StepWrapper/StepHome/VBox/GoOnlineCard/Inner"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_colors/font_color = Color(0.0666667, 0.0745098, 0.0901961, 1)
+theme_override_font_sizes/font_size = 18
+text = "JUGAR ONLINE"
+
+[node name="CardSub" type="Label" parent="UI/LobbyPanel/StepWrapper/StepHome/VBox/GoOnlineCard/Inner"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.117647, 0.137255, 0.168627, 1)
+theme_override_font_sizes/font_size = 13
+text = "Emparejamiento automático, votaciones y bots"
+
+[node name="GoLocalCard" type="Button" parent="UI/LobbyPanel/StepWrapper/StepHome/VBox"]
+custom_minimum_size = Vector2(0, 82)
+layout_mode = 2
+theme_type_variation = &"CardButton"
+
+[node name="Inner" type="VBoxContainer" parent="UI/LobbyPanel/StepWrapper/StepHome/VBox/GoLocalCard"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 12.0
+offset_right = -18.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+alignment = 1
+
+[node name="CardTitle" type="Label" parent="UI/LobbyPanel/StepWrapper/StepHome/VBox/GoLocalCard/Inner"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 18
+text = "MODO LOCAL / LAN"
+
+[node name="CardSub" type="Label" parent="UI/LobbyPanel/StepWrapper/StepHome/VBox/GoLocalCard/Inner"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Juega en tu red Wi-Fi o prueba cualquier mapa"
+
+[node name="Sep" type="HSeparator" parent="UI/LobbyPanel/StepWrapper/StepHome/VBox"]
+layout_mode = 2
+
+[node name="QuitGameButton" type="Button" parent="UI/LobbyPanel/StepWrapper/StepHome/VBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_type_variation = &"GhostButton"
+text = "Salir del Juego"
+
+[node name="StepOnline" type="PanelContainer" parent="UI/LobbyPanel/StepWrapper"]
+visible = false
+custom_minimum_size = Vector2(640, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_styles/panel = SubResource("StyleBox_card")
+
+[node name="VBox" type="VBoxContainer" parent="UI/LobbyPanel/StepWrapper/StepOnline"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="OnlineStepHeader" type="Label" parent="UI/LobbyPanel/StepWrapper/StepOnline/VBox"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = "PASO 2 • ELIGE EL MODO DE JUEGO ONLINE"
+
+[node name="ModeGrid" type="GridContainer" parent="UI/LobbyPanel/StepWrapper/StepOnline/VBox"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 2
+
+[node name="ActionsRow" type="HBoxContainer" parent="UI/LobbyPanel/StepWrapper/StepOnline/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BackFromOnlineButton" type="Button" parent="UI/LobbyPanel/StepWrapper/StepOnline/VBox/ActionsRow"]
+custom_minimum_size = Vector2(130, 46)
+layout_mode = 2
+theme_type_variation = &"GhostButton"
+text = "← Volver"
+
+[node name="PlayOnlineButton" type="Button" parent="UI/LobbyPanel/StepWrapper/StepOnline/VBox/ActionsRow"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PrimaryButton"
+text = "BUSCAR PARTIDA"
+
+[node name="StepLocal" type="PanelContainer" parent="UI/LobbyPanel/StepWrapper"]
+visible = false
+custom_minimum_size = Vector2(540, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_styles/panel = SubResource("StyleBox_card")
+
+[node name="VBox" type="VBoxContainer" parent="UI/LobbyPanel/StepWrapper/StepLocal"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LocalStepHeader" type="Label" parent="UI/LobbyPanel/StepWrapper/StepLocal/VBox"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = "MODO LOCAL / RED LAN"
+
+[node name="TabRow" type="HBoxContainer" parent="UI/LobbyPanel/StepWrapper/StepLocal/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TabCreateButton" type="Button" parent="UI/LobbyPanel/StepWrapper/StepLocal/VBox/TabRow"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SelectedCardButton"
+text = "Crear Mundo"
+
+[node name="TabJoinButton" type="Button" parent="UI/LobbyPanel/StepWrapper/StepLocal/VBox/TabRow"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CardButton"
+text = "Unirse a Partida LAN"
+
+[node name="CreateTab" type="VBoxContainer" parent="UI/LobbyPanel/StepWrapper/StepLocal/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ModeLbl" type="Label" parent="UI/LobbyPanel/StepWrapper/StepLocal/VBox/CreateTab"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = "MODO DE JUEGO"
+
+[node name="ModeOption" type="OptionButton" parent="UI/LobbyPanel/StepWrapper/StepLocal/VBox/CreateTab"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+
+[node name="ModeDescLabel" type="Label" parent="UI/LobbyPanel/StepWrapper/StepLocal/VBox/CreateTab"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = ""
+autowrap_mode = 2
+
+[node name="MapMechLbl" type="Label" parent="UI/LobbyPanel/StepWrapper/StepLocal/VBox/CreateTab"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = "MAPA Y MECÁNICA"
+
+[node name="LanPickRow" type="HBoxContainer" parent="UI/LobbyPanel/StepWrapper/StepLocal/VBox/CreateTab"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LanMapOption" type="OptionButton" parent="UI/LobbyPanel/StepWrapper/StepLocal/VBox/CreateTab/LanPickRow"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="LanMechOption" type="OptionButton" parent="UI/LobbyPanel/StepWrapper/StepLocal/VBox/CreateTab/LanPickRow"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="LanBotsButton" type="Button" parent="UI/LobbyPanel/StepWrapper/StepLocal/VBox/CreateTab"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_type_variation = &"CardButton"
+toggle_mode = true
+text = "Rellenar con Bots IA: DESACTIVADO"
+
+[node name="CreateLanButton" type="Button" parent="UI/LobbyPanel/StepWrapper/StepLocal/VBox/CreateTab"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "CREAR MUNDO LOCAL"
+
+[node name="JoinTab" type="VBoxContainer" parent="UI/LobbyPanel/StepWrapper/StepLocal/VBox"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LanEmptyLabel" type="Label" parent="UI/LobbyPanel/StepWrapper/StepLocal/VBox/JoinTab"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Buscando mundos activos en tu red Wi-Fi / LAN..."
+
+[node name="LanScroll" type="ScrollContainer" parent="UI/LobbyPanel/StepWrapper/StepLocal/VBox/JoinTab"]
+custom_minimum_size = Vector2(0, 190)
+layout_mode = 2
+
+[node name="LanRoomsList" type="VBoxContainer" parent="UI/LobbyPanel/StepWrapper/StepLocal/VBox/JoinTab/LanScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="BackFromLocalButton" type="Button" parent="UI/LobbyPanel/StepWrapper/StepLocal/VBox"]
+custom_minimum_size = Vector2(130, 40)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"GhostButton"
+text = "← Volver"
+
+[node name="StatusCard" type="PanelContainer" parent="UI/LobbyPanel/StepWrapper"]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"SecondaryPanel"
+theme_override_styles/panel = SubResource("StyleBox_hud")
+
+[node name="HBox" type="HBoxContainer" parent="UI/LobbyPanel/StepWrapper/StatusCard"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="StatusLabel" type="Label" parent="UI/LobbyPanel/StepWrapper/StatusCard/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"MutedLabel"
+text = "Listo."
+autowrap_mode = 2
+
+[node name="CancelButton" type="Button" parent="UI/LobbyPanel/StepWrapper/StatusCard/HBox"]
+visible = false
+custom_minimum_size = Vector2(100, 32)
+layout_mode = 2
+theme_type_variation = &"GhostButton"
+text = "Cancelar"
+
+[node name="ShowcasePanel" type="PanelContainer" parent="UI/LobbyPanel"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -390.0
+offset_top = -132.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"SecondaryPanel"
+theme_override_styles/panel = SubResource("StyleBox_hud")
+
+[node name="VBox" type="VBoxContainer" parent="UI/LobbyPanel/ShowcasePanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="ShowcaseTag" type="Label" parent="UI/LobbyPanel/ShowcasePanel/VBox"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = "MAPA EN VITRINA"
+
+[node name="ShowcaseMapLabel" type="Label" parent="UI/LobbyPanel/ShowcasePanel/VBox"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 22
+text = "Simulacion Rota"
+
+[node name="ShowcaseDescLabel" type="Label" parent="UI/LobbyPanel/ShowcasePanel/VBox"]
+custom_minimum_size = Vector2(330, 0)
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Arena ciber-neon con torre central y plataformas flotantes."
+autowrap_mode = 2
+
+[node name="QueuePanel" type="Control" parent="UI"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CenterContainer" type="CenterContainer" parent="UI/QueuePanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="UI/QueuePanel/CenterContainer"]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_card")
+
+[node name="VBox" type="VBoxContainer" parent="UI/QueuePanel/CenterContainer/Card"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="UI/QueuePanel/CenterContainer/Card/VBox"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 26
+text = "BUSCANDO PARTIDA"
+horizontal_alignment = 1
+
+[node name="QueueRoomLabel" type="Label" parent="UI/QueuePanel/CenterContainer/Card/VBox"]
+layout_mode = 2
+text = "Sala #1"
+horizontal_alignment = 1
+
+[node name="TimerTitle" type="Label" parent="UI/QueuePanel/CenterContainer/Card/VBox"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = "TIEMPO EN COLA"
+horizontal_alignment = 1
+
+[node name="QueueTimerLabel" type="Label" parent="UI/QueuePanel/CenterContainer/Card/VBox"]
+layout_mode = 2
+theme_type_variation = &"BigNumberLabel"
+text = "0:00"
+horizontal_alignment = 1
+
+[node name="QueuePlayersLabel" type="Label" parent="UI/QueuePanel/CenterContainer/Card/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Jugadores en cola: 1 / 6"
+horizontal_alignment = 1
+
+[node name="QueueHint" type="Label" parent="UI/QueuePanel/CenterContainer/Card/VBox"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Inicia al llenarse la sala o al cumplirse 1:00 desde el primer jugador."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="QueueCancelButton" type="Button" parent="UI/QueuePanel/CenterContainer/Card/VBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"GhostButton"
+text = "Cancelar busqueda"
+
+[node name="VotePanel" type="Control" parent="UI"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CenterContainer" type="CenterContainer" parent="UI/VotePanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="UI/VotePanel/CenterContainer"]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_card")
+
+[node name="VBox" type="VBoxContainer" parent="UI/VotePanel/CenterContainer/Card"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="VoteTitleLabel" type="Label" parent="UI/VotePanel/CenterContainer/Card/VBox"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 24
+text = "¡VOTACION ESPECIAL!"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="VoteTimerLabel" type="Label" parent="UI/VotePanel/CenterContainer/Card/VBox"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = "Tiempo para votar: 10s"
+horizontal_alignment = 1
+
+[node name="VoteButtonsBox" type="VBoxContainer" parent="UI/VotePanel/CenterContainer/Card/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HUD" type="Control" parent="UI"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DamageFlash" type="ColorRect" parent="UI/HUD"]
+material = SubResource("Mat_damage")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.901961, 0.223529, 0.27451, 0)
+
+[node name="Crosshair" type="Control" parent="UI/HUD"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -36.0
+offset_top = -36.0
+offset_right = 36.0
+offset_bottom = 36.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_xhair")
+
+[node name="KillToastLabel" type="Label" parent="UI/HUD"]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 90.0
+offset_right = 260.0
+offset_bottom = 132.0
+grow_horizontal = 2
+theme_type_variation = &"ToastLabel"
+text = "¡BAJA CONFIRMADA!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MatchBannerPanel" type="PanelContainer" parent="UI/HUD"]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -380.0
+offset_top = 20.0
+offset_right = 380.0
+offset_bottom = 68.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_banner")
+
+[node name="MatchBannerLabel" type="Label" parent="UI/HUD/MatchBannerPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "SALA DE ESPERA..."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TopLeftPanel" type="PanelContainer" parent="UI/HUD"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 396.0
+offset_bottom = 144.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_hud")
+
+[node name="VBox" type="VBoxContainer" parent="UI/HUD/TopLeftPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="RoleLabel" type="Label" parent="UI/HUD/TopLeftPanel/VBox"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = "ONLINE"
+
+[node name="MapMechLabel" type="Label" parent="UI/HUD/TopLeftPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Mapa • Mecanica"
+
+[node name="ModeHudLabel" type="Label" parent="UI/HUD/TopLeftPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = ""
+
+[node name="NetInfoLabel" type="Label" parent="UI/HUD/TopLeftPanel/VBox"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = ""
+
+[node name="ScoreLabel" type="Label" parent="UI/HUD/TopLeftPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Bajas: 0   |   Muertes: 0"
+
+[node name="TopRightPanel" type="PanelContainer" parent="UI/HUD"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -304.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 60.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_hud")
+
+[node name="VBox" type="VBoxContainer" parent="UI/HUD/TopRightPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="ScoreboardLabel" type="Label" parent="UI/HUD/TopRightPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "JUGADORES (0)"
+
+[node name="KillFeedLabel" type="Label" parent="UI/HUD/TopRightPanel/VBox"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = ""
+
+[node name="BottomLeftPanel" type="PanelContainer" parent="UI/HUD"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -114.0
+offset_right = 384.0
+offset_bottom = -20.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_hud")
+
+[node name="VBox" type="VBoxContainer" parent="UI/HUD/BottomLeftPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="HealthLabel" type="Label" parent="UI/HUD/BottomLeftPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "100 / 100 HP"
+
+[node name="HealthBar" type="ProgressBar" parent="UI/HUD/BottomLeftPanel/VBox"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+theme_override_styles/fill = SubResource("StyleBox_hp_fill")
+value = 100.0
+show_percentage = false
+
+[node name="StatusBuffLabel" type="Label" parent="UI/HUD/BottomLeftPanel/VBox"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = ""
+
+[node name="RespawnLabel" type="Label" parent="UI/HUD"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = 40.0
+offset_right = 280.0
+offset_bottom = 80.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.901961, 0.223529, 0.27451, 1)
+theme_override_font_sizes/font_size = 22
+text = "ELIMINADO — Reapareciendo..."
+horizontal_alignment = 1
+
+[node name="ControlsHint" type="Label" parent="UI/HUD"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -580.0
+offset_top = -40.0
+offset_right = -20.0
+offset_bottom = -16.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_type_variation = &"MutedLabel"
+text = "WASD Mover | Espacio Saltar | Shift Dash | E Comprar/Botin | Click Disparar | ESC Menu"
+horizontal_alignment = 2
+
+[node name="PauseMenu" type="CenterContainer" parent="UI"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="UI/PauseMenu"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_card")
+
+[node name="VBox" type="VBoxContainer" parent="UI/PauseMenu/Card"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="UI/PauseMenu/Card/VBox"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 26
+text = "PAUSA"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="UI/PauseMenu/Card/VBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "Continuar"
+
+[node name="DisconnectButton" type="Button" parent="UI/PauseMenu/Card/VBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"GhostButton"
+text = "Salir al Menu Principal"
+
+[node name="MatchOverMenu" type="CenterContainer" parent="UI"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="UI/MatchOverMenu"]
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_card")
+
+[node name="VBox" type="VBoxContainer" parent="UI/MatchOverMenu/Card"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="UI/MatchOverMenu/Card/VBox"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 28
+text = "PARTIDA TERMINADA"
+horizontal_alignment = 1
+
+[node name="WinnerLabel" type="Label" parent="UI/MatchOverMenu/Card/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Ganador"
+horizontal_alignment = 1
+
+[node name="FinalBoardLabel" type="Label" parent="UI/MatchOverMenu/Card/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "CLASIFICACION FINAL"
+horizontal_alignment = 1
+
+[node name="AwardsLabel" type="Label" parent="UI/MatchOverMenu/Card/VBox"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = ""
+horizontal_alignment = 1
+
+[node name="Separator" type="HSeparator" parent="UI/MatchOverMenu/Card/VBox"]
+layout_mode = 2
+
+[node name="PlayAgainButton" type="Button" parent="UI/MatchOverMenu/Card/VBox"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "Jugar de nuevo"
+
+[node name="ExitMenuButton" type="Button" parent="UI/MatchOverMenu/Card/VBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"GhostButton"
+text = "Salir al Menu Principal"
