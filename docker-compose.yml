@@ -2,15 +2,18 @@ services:
   # 1. Servidor Dedicado de Arena 3D (Inicia siempre solo al encender el Arduino)
   arena3d-server:
     build: .
+    image: arena3d-runtime:latest
     container_name: arena3d-server
     restart: always
     network_mode: host
+    command: ["/app/godot_server", "--headless", "--path", "/app", "--", "--dedicated", "--port=7777", "--queue=15", "--warmup=10"]
 
-  # 2. Agente de Playit.gg en Docker (Inicia siempre solo y mantiene el tunel UDP publico activo 24/7)
+  # 2. Agente de Playit.gg nativo ARM64/x86_64 (Usa el binario oficial playit_arm64.deb instalado en la misma imagen)
   playit-agent:
-    image: ghcr.io/playit-cloud/playit-agent:0.15
+    image: arena3d-runtime:latest
     container_name: playit-agent
+    depends_on:
+      - arena3d-server
     restart: always
     network_mode: host
-    environment:
-      - SECRET_KEY=${PLAYIT_SECRET_KEY}
+    command: ["/usr/bin/playitd", "--secret=${PLAYIT_SECRET_KEY}", "--platform-docker", "--cert-dir=/var/lib/playit/certs"]
