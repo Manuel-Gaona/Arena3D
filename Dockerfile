@@ -37,6 +37,9 @@ COPY project.godot icon.svg /app/
 COPY scenes /app/scenes
 COPY scripts /app/scripts
 
+# Generar automaticamente el cache de clases globales (.godot/global_script_class_cache.cfg) al construir la imagen
+RUN /app/godot_server --headless --path /app --import
+
 EXPOSE 7777/udp
 
 # Ejecutar el servidor dedicado multi-sala en puerto UDP 7777 por defecto
