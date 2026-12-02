@@ -34,6 +34,7 @@ RUN ARCH="$(uname -m)" && \
 
 # Copiar directamente el codigo fuente del proyecto (100% portable desde git clone)
 COPY project.godot icon.svg /app/
+COPY assets /app/assets
 COPY scenes /app/scenes
 COPY scripts /app/scripts
 
